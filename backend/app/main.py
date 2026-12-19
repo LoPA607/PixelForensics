@@ -29,7 +29,7 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=[
         "http://localhost:3000",
-        "https://YOUR-VERCEL-DOMAIN.vercel.app",
+        "https://pixelforensics.vercel.app",
     ],
     allow_credentials=False,
     allow_methods=["*"],

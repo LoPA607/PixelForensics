@@ -20,6 +20,9 @@ import {
 const API_URL =
   process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 
+const AGENT_URL =
+  process.env.NEXT_PUBLIC_AGENT_URL || "http://localhost:8001";
+
 interface ForensicFinding {
   technique: string;
   level: string;
@@ -87,6 +90,9 @@ export default function Home() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [dragging, setDragging] = useState(false);
+  const [agentLoading, setAgentLoading] = useState(false);
+  const [aiReport, setAiReport] = useState("");
+  const [agentError, setAgentError] = useState("");
 
   function selectFile(selected?: File) {
     if (!selected) return;
@@ -187,7 +193,39 @@ export default function Home() {
       );
     }
   }
+  async function generateAIInvestigation() {
+    if (!result) return;
 
+    setAgentLoading(true);
+    setAgentError("");
+    setAiReport("");
+
+    try {
+      const response = await fetch(`${AGENT_URL}/investigate`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          analysis: result,
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.detail || "AI investigation failed.");
+      }
+
+      setAiReport(data.report);
+    } catch (err) {
+      setAgentError(
+        err instanceof Error ? err.message : "AI investigation failed."
+      );
+    } finally {
+      setAgentLoading(false);
+    }
+  }
 
   const analysisImages: Record<string, string> = {
     original: preview,
@@ -462,6 +500,16 @@ export default function Home() {
                     {result.filename} · {result.dimensions[0]} × {result.dimensions[1]} pixels
                   </p>
                 </div>
+                <button
+                  onClick={generateAIInvestigation}
+                  disabled={agentLoading}
+                  className="flex items-center gap-2 rounded-lg border border-purple-500/50 bg-purple-500/15 px-4 py-2.5 text-xs font-semibold text-purple-300 transition hover:bg-purple-500/25 disabled:opacity-50"
+                >
+                  {agentLoading && (
+                    <LoaderCircle size={16} className="animate-spin" />
+                  )}
+                  {agentLoading ? "Investigating..." : "AI Investigation"}
+                </button>
 
                 <div className="flex flex-wrap items-center gap-3">
                   <button
@@ -799,7 +847,34 @@ export default function Home() {
                   not the bounding-box size.
                 </p>
               </div>
+              {agentError && (
+                <div className="flex gap-2 rounded-lg border border-red-900 bg-red-950/40 p-4 text-sm text-red-300">
+                  <AlertCircle size={18} className="shrink-0" />
+                  {agentError}
+                </div>
+              )}
 
+              {aiReport && (
+                <div className="rounded-2xl border border-purple-500/30 bg-[#111827] p-6">
+                  <div className="flex items-center gap-3">
+                    <div className="rounded-xl bg-purple-500/15 p-3 text-purple-300">
+                      <ShieldCheck size={23} />
+                    </div>
+                    <div>
+                      <p className="text-[10px] font-bold tracking-widest text-purple-400">
+                        STRANDS AGENT · LLAMA 3.2
+                      </p>
+                      <h2 className="mt-1 text-xl font-bold">
+                        AI Investigation Report
+                      </h2>
+                    </div>
+                  </div>
+
+                  <div className="mt-6 whitespace-pre-wrap text-sm leading-7 text-slate-300">
+                    {aiReport}
+                  </div>
+                </div>
+              )}
               <div id="report" className="rounded-xl border border-slate-800 bg-[#111827] p-5">
                 <h3 className="text-sm font-semibold">Investigation details</h3>
                 <p className="mt-2 text-xs text-slate-400">
