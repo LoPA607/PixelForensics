@@ -27,12 +27,14 @@ app = FastAPI(title="PixelForensics API")
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
+    allow_origins=[
+        "http://localhost:3000",
+        "https://YOUR-VERCEL-DOMAIN.vercel.app",
+    ],
+    allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
 )
-
 
 def encode_image(image):
     buffer = BytesIO()
