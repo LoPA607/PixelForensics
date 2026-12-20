@@ -69,46 +69,15 @@ through an interactive dashboard.
 -   Amazon S3 used for image and report storage.
 -   Amazon ECR used for Docker image management.
 
-## 🏗️ Architecture
+## Architecture
 
-``` text
-                 User
-                  |
-                  v
-          Next.js Frontend
-                  |
-                  v
-          FastAPI Backend
-                  |
-          +-------+--------+
-          |       |        |
-          v       v        v
-         ELA   Copy-Move  Noise
-          |       |        |
-          +-------+--------+
-                  |
-                  v
-          Evidence Analysis
-                  |
-                  v
-          Analysis Results
-                  |
-          +-------+--------+
-          |                |
-          v                v
-      PDF Report      AI Investigation
-          |                |
-          v                v
-      Amazon S3      Strands Agent
-                           |
-                           v
-                       Ollama
-                           |
-                           v
-                      Llama 3.2
-                           |
-                           v
-                    AI Forensic Report
+### Overall System Architecture
+
+![PixelForensics Architecture Overview](./PixelForensics%20Architecture%20Overview.png)
+
+### AWS Cloud Architecture
+
+![AWS Architecture](./aws_archi.png)
 ```
 
 ## 🛠️ Tech Stack
