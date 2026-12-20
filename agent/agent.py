@@ -1,6 +1,6 @@
 
 import os
-
+import json
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
@@ -81,11 +81,61 @@ def investigate(request: InvestigationRequest):
         )
 
     try:
-        prompt = (
-            "Generate a detailed forensic investigation report "
-            "using the following actual analysis results.\n\n"
-            + str(request.analysis)
-        )
+        prompt = f"""
+        You are investigating an image using actual digital forensic results.
+
+        Your task is to INTERPRET the supplied measurements.
+
+        DO NOT explain the JSON structure.
+        DO NOT describe what individual field names mean.
+        DO NOT repeat the input as a tutorial.
+
+        ACTUAL FORENSIC RESULTS:
+
+        {json.dumps(request.analysis, indent=2)}
+
+        Write a professional investigation report with these sections:
+
+        1. Image Overview
+        - Filename and dimensions, if available.
+
+        2. Error Level Analysis
+        - Interpret the actual ELA measurement.
+        - Explain what it may indicate.
+        - Do not treat it as a manipulation percentage.
+
+        3. Copy-Move Detection
+        - Interpret the actual number of feature matches.
+        - Explain whether the result warrants further investigation.
+        - Do not claim copying without sufficient evidence.
+
+        4. Noise Residual Analysis
+        - Interpret the actual noise measurements.
+        - Identify unusual values if supported by the data.
+
+        5. Evidence Region Analysis
+        - State the actual number of candidate regions.
+        - Discuss coordinates and sizes when available.
+
+        6. Overall Assessment
+        - Summarize the actual findings.
+
+        7. Limitations
+        - Explain possible false positives and uncertainty.
+
+        8. Recommendations
+        - Suggest appropriate further investigation.
+
+        IMPORTANT:
+        - Use actual numerical values from the input.
+        - Never invent missing measurements.
+        - If a measurement is zero, report zero.
+        - If data is missing, say it is unavailable.
+        - Distinguish observations from interpretations.
+        - Never declare an image authentic or manipulated solely from these measurements.
+        - Do not explain JSON fields or data structures.
+        - Start directly with the report title.
+        """
 
         response = agent(prompt)
 
